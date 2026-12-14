@@ -54,14 +54,16 @@ done
 COSIGN_VERSION=$(cosign version 2>&1 | grep -oE 'v[0-9]+\.[0-9]+\.[0-9]+' | head -1)
 COSIGN_MAJOR=$(echo "$COSIGN_VERSION" | cut -d. -f1 | tr -d 'v')
 
-# Warn about Cast compatibility with Cosign v3.x
+# Stop on Cosign v3.x before anything is tagged. Cast signs checksums.txt with
+# --output-signature and --tlog-upload=false, which Cosign v3.x rejects, so
+# cast release would fail after the tag and an empty GitHub release exist.
 if [ "$COSIGN_MAJOR" -ge 3 ] 2>/dev/null; then
-    echo -e "${YELLOW}WARNING: Cosign $COSIGN_VERSION detected.${NC}"
-    echo -e "${YELLOW}Cast v1.0.0 may be incompatible with Cosign v3.x.${NC}"
-    echo -e "${YELLOW}If cast release fails, downgrade to Cosign v2.4.1:${NC}"
-    echo "  curl -Lo /usr/local/bin/cosign https://github.com/sigstore/cosign/releases/download/v2.4.1/cosign-darwin-amd64"
-    echo "  chmod +x /usr/local/bin/cosign"
-    echo ""
+    COSIGN_ARCH=$(uname -m | sed 's/x86_64/amd64/')
+    echo_error "Cosign $COSIGN_VERSION found at $(command -v cosign), but cast release needs Cosign v2.x"
+    echo "Put Cosign v2.4.1 earlier in PATH, then rerun this script:"
+    echo "  curl -Lo ~/.local/bin/cosign https://github.com/sigstore/cosign/releases/download/v2.4.1/cosign-darwin-${COSIGN_ARCH}"
+    echo "  chmod +x ~/.local/bin/cosign"
+    exit 1
 fi
 
 echo_success "Required binaries found (Cosign $COSIGN_VERSION)"
