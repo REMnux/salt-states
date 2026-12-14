@@ -1,5 +1,5 @@
 # Name: SSView
-# Website: https://www.mitec.cz/ssv.html
+# Website: https://www.mitec.cz/mssv.html
 # Description: Analyze OLE2 Structured Storage files.
 # Category: Analyze Documents: Microsoft Office
 # Author: Michal Mutl
@@ -23,7 +23,7 @@ include:
 remnux-tools-ssview-source:
   file.managed:
     - name: /usr/local/src/remnux/files/SSView.zip
-    - source: https://www.mitec.cz/wp/files/SSView.zip
+    - source: https://www.mitec.cz/files/SSView.zip
     - source_hash: e9d05067745a4f114b22dc798c7fa99017302b39bc8798853ed1bfd4c44d27ab
     - makedirs: True
     - require:
