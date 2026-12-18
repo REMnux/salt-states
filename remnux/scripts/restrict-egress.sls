@@ -15,7 +15,7 @@ remnux-scripts-restrict-egress-source:
   file.managed:
     - name: /usr/local/bin/restrict-egress
     - source: https://github.com/REMnux/distro/raw/master/files/restrict-egress
-    - source_hash: sha256=482341b6ee14e38d061dcf8278c8c5d764715513032348e16fa8dc994a23a261
+    - source_hash: sha256=1513fbe6a6883788705b0038b1ef27a5a8979e68a6eab522bcf5d27261c6f1cf
     - makedirs: false
     - mode: 755
     - require:
