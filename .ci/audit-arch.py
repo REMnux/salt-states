@@ -126,6 +126,26 @@ def load_render(out_dir: Path, arch: str, state: str):
     return data if isinstance(data, dict) else None  # a failed render returns a list
 
 
+def render_error(out_dir: Path, arch: str, state: str) -> str:
+    """Why a render failed, for the log: Salt's own message from the JSON
+    output when it gave one, else the last lines of stderr. The render
+    directory is temporary in CI, so the log is the only record."""
+    try:
+        data = json.loads((out_dir / arch / f"{state}.json").read_text()).get("local")
+        if isinstance(data, list) and data:
+            # The first line carries the cause and the template line; the rest
+            # is a copy of the template.
+            return str(data[0]).strip().split("\n", 1)[0][:500]
+    except (OSError, ValueError, AttributeError):
+        pass
+    try:
+        lines = [l.strip() for l in (out_dir / arch / f"{state}.err").read_text(errors="replace").splitlines()]
+    except OSError:
+        return "no error output"
+    errs = [l for l in lines if "ERROR" in l or "Error" in l or "failed" in l]
+    return " | ".join(errs[-3:] or [l for l in lines if l][-3:])[:500] or "no error output"
+
+
 def functions(state_data: dict) -> list:
     """Return [(module, function, args)] for one rendered state ID."""
     result = []
@@ -246,7 +266,8 @@ def main():
         renders = {a: load_render(out_dir, a, state) for a in ARCHES}
         failed = [a for a, r in renders.items() if r is None]
         if failed:
-            errors.append(f"{state}: render failed on {', '.join(failed)} (see {out_dir}/<arch>/{state}.err)")
+            errors.append(f"{state}: render failed on {', '.join(failed)} (see {out_dir}/<arch>/{state}.err)\n"
+                          f"  {failed[0]}: {render_error(out_dir, failed[0], state)}")
             return None, renders
         return {a: classify(renders[a], state, a) for a in ARCHES}, renders
 
